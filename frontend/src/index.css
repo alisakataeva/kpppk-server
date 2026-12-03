@@ -1,0 +1,134 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Шрифт Museo (используется на существующем сайте КПППК).
+   Файлы шрифтов лежат в public/fonts и копируются в dist/ при сборке. */
+@font-face {
+  font-family: 'Museo';
+  font-weight: 100;
+  src: url('/static/assets/fonts/Museo100-Dpii5UU5.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Museo';
+  font-weight: 300;
+  src: url('/static/assets/fonts/Museo300-DEBos_5g.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Museo';
+  font-weight: 500;
+  src: url('/static/assets/fonts/Museo500-BYpWZtmi.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Museo';
+  font-weight: 700;
+  src: url('/static/assets/fonts/Museo700-CsMFBw6p.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Museo';
+  font-weight: 900;
+  src: url('/static/assets/fonts/Museo900-CTanzlWn.woff2') format('woff2');
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-white text-primary text-base;
+    font-family: 'Museo', ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-museo font-bold text-primary;
+  }
+  a {
+    @apply text-accent underline decoration-accent decoration-2 hover:no-underline;
+  }
+  input, textarea, select, button {
+    font-family: inherit;
+  }
+  /* Кнопка "Наверх" (перенесена из шаблона Django) */
+  #scrollToTopBtn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    background-color: #0B387A;
+    position: fixed;
+    bottom: 70px;
+    right: 30px;
+    cursor: pointer;
+    border: 1px solid #fff;
+    border-radius: 50%;
+    z-index: 50;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+  #scrollToTopBtn.showBtn {
+    display: flex;
+  }
+}
+
+@layer components {
+  .container-section {
+    @apply mx-auto px-4 max-w-7xl;
+  }
+  .mod-outer {
+    @apply w-full;
+  }
+  .mod-inner {
+    @apply mx-auto px-4 max-w-7xl;
+  }
+  .mtb-40 {
+    @apply my-10;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center rounded-lg px-4 py-2 font-museo font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-primary {
+    @apply btn bg-primary text-white hover:bg-primary-light focus:ring-primary;
+  }
+  .btn-light {
+    @apply btn bg-white border border-gray-border text-primary hover:bg-gray-muted focus:ring-primary;
+  }
+  .align-right {
+    @apply ml-auto;
+  }
+  .landing-title {
+    @apply text-2xl md:text-3xl font-museo font-bold text-primary mb-6;
+  }
+  .landing-title.is-white {
+    @apply text-white;
+  }
+  .page-wrapper {
+    @apply min-h-[calc(100vh-200px)];
+  }
+  .breadcrumbs-outer {
+    @apply w-full bg-gray-muted py-3 px-4 border-b border-gray-border;
+  }
+  .breadcrumbs {
+    @apply mx-auto max-w-7xl px-4 flex flex-wrap items-center gap-2 text-sm text-gray-600;
+  }
+  .breadcrumbs-divider {
+    @apply mx-1;
+  }
+  .breadcrumbs-current {
+    @apply font-museo font-semibold text-primary;
+  }
+  .landing-title {
+    @apply text-2xl md:text-3xl font-museo font-bold text-primary mb-6;
+  }
+  .page {
+    @apply mb-12;
+  }
+  .skeleton {
+    @apply bg-gray-200 rounded animate-pulse;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
