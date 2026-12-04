@@ -21,13 +21,25 @@ class FeedbackAdmin(admin.ModelAdmin):
     list_filter = ["is_completed"]
 
 
+class SliderAdmin(admin.ModelAdmin):
+    list_display = ["__str__", "kind", "order", "is_active"]
+    list_editable = ["order", "is_active"]
+    list_filter = ["kind", "is_active"]
+    fieldsets = [
+        (None, {"fields": ["kind", "order", "is_active"]}),
+        ("Картинка", {"fields": ["image_desktop", "image_mobile"]}),
+        ("Текст (для текстовых слайдов)", {"fields": ["title", "text", "button_text", "theme"]}),
+        ("Ссылка", {"fields": ["url"]}),
+    ]
+
+
 # Register your models here.
 
 
 admin.site.register(SiteSetting)
 admin.site.register(News)
 admin.site.register(Program)
-admin.site.register(Slider)
+admin.site.register(Slider, SliderAdmin)
 admin.site.register(Feedback, FeedbackAdmin)
 admin.site.register(Page, PageAdmin)
 admin.site.register(File, FileAdmin)

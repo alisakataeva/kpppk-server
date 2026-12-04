@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from django.core.exceptions import ValidationError
 from django.db import models
 
 
@@ -172,17 +173,71 @@ class Feedback(models.Model):
 
 
 class Slider(models.Model):
-    image_desktop = models.ImageField(verbose_name="Изображение на ПК")
-    image_mobile = models.ImageField(verbose_name="Изображение на телефонах")
-    order = models.PositiveIntegerField(verbose_name="Порядок отображения")
-    url = models.CharField(verbose_name="Ссылка", max_length=250)
-    
+    KIND_IMAGE = "image"
+    KIND_TEXT = "text"
+    KIND_CHOICES = [
+        (KIND_IMAGE, "Картинка"),
+        (KIND_TEXT, "Текст"),
+    ]
+
+    THEME_BLUE = "blue"
+    THEME_DARK = "dark"
+    THEME_LIGHT = "light"
+    THEME_CHOICES = [
+        (THEME_BLUE, "Синий"),
+        (THEME_DARK, "Тёмный"),
+        (THEME_LIGHT, "Светлый"),
+    ]
+
+    kind = models.CharField(
+        verbose_name="Тип слайда", max_length=10, choices=KIND_CHOICES, default=KIND_IMAGE
+    )
+
+    # Картинки. У слайда-картинки обязательна версия для ПК.
+    # У текстового слайда они необязательны и работают как фон.
+    image_desktop = models.ImageField(
+        verbose_name="Изображение на ПК", blank=True, null=True,
+        help_text="Рекомендуется 1920×400 px",
+    )
+    image_mobile = models.ImageField(
+        verbose_name="Изображение на телефонах", blank=True, null=True,
+        help_text="Рекомендуется 1000×600 px. Если не загружено, на телефоне покажется версия для ПК",
+    )
+
+    # Текст (для текстовых слайдов)
+    title = models.CharField(verbose_name="Заголовок", max_length=150, blank=True)
+    text = models.TextField(verbose_name="Текст", blank=True)
+    button_text = models.CharField(
+        verbose_name="Текст кнопки", max_length=50, blank=True,
+        help_text="Кнопка появится, только если указана ссылка",
+    )
+    theme = models.CharField(
+        verbose_name="Цветовая тема", max_length=10, choices=THEME_CHOICES, default=THEME_BLUE
+    )
+
+    url = models.CharField(verbose_name="Ссылка", max_length=250, blank=True)
+    order = models.PositiveIntegerField(verbose_name="Порядок отображения", default=0)
+
     created_at = models.DateTimeField(verbose_name="Дата создания", default=datetime.now)
     is_active = models.BooleanField(verbose_name="Активный слайд", default=True)
 
+    def clean(self):
+        errors = {}
+        if self.kind == self.KIND_IMAGE:
+            if not self.image_desktop:
+                errors["image_desktop"] = "Для слайда-картинки нужно изображение на ПК"
+        elif self.kind == self.KIND_TEXT:
+            if not self.title.strip():
+                errors["title"] = "Для текстового слайда нужен заголовок"
+        if self.button_text.strip() and not self.url.strip():
+            errors["url"] = "Укажите ссылку, иначе кнопка не нужна"
+        if errors:
+            raise ValidationError(errors)
+
     def __str__(self):
-        return self.url
+        return self.title or self.url or f"Слайд №{self.pk}"
 
     class Meta:
-        verbose_name = "слайдер"
-        verbose_name_plural = "слайдеры"
+        verbose_name = "слайд"
+        verbose_name_plural = "слайды"
+        ordering = ["order", "id"]
