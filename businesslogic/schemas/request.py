@@ -39,6 +39,10 @@ class GetPageGroupRequest(Schema):
     group: str
 
 
+class GetPageDetailRequest(Schema):
+    code: str
+
+
 #
 
 

@@ -8,18 +8,18 @@ from common.schemas import BaseJsonResponse
 from businesslogic.schemas.request import (
     GetNewsDetailRequest, GetNewsListRequest, \
     GetProgramDetailRequest, GetProgramListRequest, \
-    GetPageGroupRequest, SearchRequest, GetNewsPaginationRequest, \
+    GetPageGroupRequest, GetPageDetailRequest, SearchRequest, GetNewsPaginationRequest, \
     EmailFeedbackRequest
 )
 from businesslogic.schemas.response import (
     NewsListResponse, NewsDetailResponse, \
     ProgramListResponse, ProgramDetailResponse, \
-    PageGroupResponse, SearchResponse, NewsPaginationResponse, \
+    PageGroupResponse, PageDetailResponse, SearchResponse, NewsPaginationResponse, \
     NewsListLandingResponse, SliderListResponse, SettingListResponse
 )
 from businesslogic.views.news import get_news_list, get_news_detail, get_landing_news_list, get_news_pagination
 from businesslogic.views.program import get_program_list, get_program_detail, get_landing_program_list
-from businesslogic.views.page import get_page_list_by_group
+from businesslogic.views.page import get_page_list_by_group, get_page_by_code
 from businesslogic.views.feedback import send_feedback_email
 from businesslogic.views.search import page_fulltext_search
 from businesslogic.views.slider import get_slider_list
@@ -84,6 +84,11 @@ def get_program_detail_endpoint(request: HttpRequest, request_data: GetProgramDe
 @router.post('/page-group/list', response={200: PageGroupResponse})
 def get_page_group_endpoint(request: HttpRequest, request_data: GetPageGroupRequest):
     return 200, {'code': 'OK', 'message': '', 'page_list': get_page_list_by_group(request_data.group)}
+
+
+@router.post('/page/detail', response={200: PageDetailResponse})
+def get_page_detail_endpoint(request: HttpRequest, request_data: GetPageDetailRequest):
+    return 200, {'code': 'OK', 'message': '', 'page_detail': get_page_by_code(request_data.code)}
 
 
 #

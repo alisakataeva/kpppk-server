@@ -45,6 +45,10 @@ class PageGroupResponse(BaseJsonResponse):
     page_list: Optional[list[PageOutSchema]]
 
 
+class PageDetailResponse(BaseJsonResponse):
+    page_detail: Optional[PageOutSchema]
+
+
 #
 
 

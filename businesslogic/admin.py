@@ -1,3 +1,4 @@
+from django import forms
 from django.contrib import admin
 
 from .models import SiteSetting, News, Program, Page, File, Feedback, Slider
@@ -9,6 +10,15 @@ from .models import SiteSetting, News, Program, Page, File, Feedback, Slider
 class PageAdmin(admin.ModelAdmin):
     list_display = ["title", "order", "url", "group_name"]
     list_filter = ["group_name"]
+
+    # HTML-содержимое страниц (в т.ч. «Профессионалитет» и «Чемпионат») правится
+    # прямо здесь: делаем поле крупным и моноширинным, чтобы удобно было с разметкой.
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == "content":
+            kwargs["widget"] = forms.Textarea(
+                attrs={"rows": 30, "cols": 120, "style": "font-family: monospace;"}
+            )
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
 
 
 class FileAdmin(admin.ModelAdmin):
