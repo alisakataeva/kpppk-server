@@ -21,6 +21,21 @@ class PageAdmin(admin.ModelAdmin):
         return super().formfield_for_dbfield(db_field, request, **kwargs)
 
 
+class SiteSettingAdmin(admin.ModelAdmin):
+    # Основные данные колледжа (название, адрес, телефон, почта) для шапки,
+    # подвала и контактов на сайте. Фронт ищет значения по коду, поэтому
+    # у существующей настройки код менять нельзя.
+    list_display = ["name", "code", "short_value"]
+    ordering = ["id"]
+
+    def get_readonly_fields(self, request, obj=None):
+        return ["code"] if obj else []
+
+    @admin.display(description="Значение")
+    def short_value(self, obj):
+        return obj.value if len(obj.value) <= 80 else obj.value[:80] + "…"
+
+
 class FileAdmin(admin.ModelAdmin):
     list_display = ["name", "category"]
     list_filter = ["category"]
@@ -46,7 +61,7 @@ class SliderAdmin(admin.ModelAdmin):
 # Register your models here.
 
 
-admin.site.register(SiteSetting)
+admin.site.register(SiteSetting, SiteSettingAdmin)
 admin.site.register(News)
 admin.site.register(Program)
 admin.site.register(Slider, SliderAdmin)
