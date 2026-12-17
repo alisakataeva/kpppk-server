@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib import admin
 
-from .models import SiteSetting, News, Program, Page, File, Feedback, Slider
+from .models import SiteSetting, News, Program, Page, File, Feedback, Slider, MenuItem
 
 
 # Filtering, sorting
@@ -58,6 +58,57 @@ class SliderAdmin(admin.ModelAdmin):
     ]
 
 
+class MenuSubitemInline(admin.TabularInline):
+    model = MenuItem
+    fk_name = "parent"
+    fields = ["title", "page", "url", "column", "order", "is_active"]
+    ordering = ["column", "order", "id"]
+    extra = 0
+    show_change_link = True
+    verbose_name = "подпункт"
+    verbose_name_plural = "подпункты (выпадающее меню)"
+
+    # узкие поля и без лишних значков, чтобы строка помещалась на экран
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        field = super().formfield_for_dbfield(db_field, request, **kwargs)
+        style = {"title": "width: 22em", "url": "width: 16em", "page": "width: 14em", "order": "width: 4em"}
+        if db_field.name in style:
+            widget = getattr(field.widget, "widget", field.widget)
+            widget.attrs["style"] = style[db_field.name]
+        if db_field.name == "page":
+            for flag in ("can_add_related", "can_change_related", "can_delete_related", "can_view_related"):
+                setattr(field.widget, flag, False)
+        return field
+
+
+class MenuItemAdmin(admin.ModelAdmin):
+    # В списке только верхний уровень; подпункты редактируются внутри раздела
+    list_display = ["title", "order", "is_active", "subitems"]
+    list_editable = ["order", "is_active"]
+    inlines = [MenuSubitemInline]
+
+    def get_changelist(self, request, **kwargs):
+        from django.contrib.admin.views.main import ChangeList
+
+        class TopLevel(ChangeList):
+            def get_queryset(self, request):
+                return super().get_queryset(request).filter(parent__isnull=True)
+
+        return TopLevel
+
+    def get_fields(self, request, obj=None):
+        if obj and obj.parent_id:
+            return ["title", "parent", "page", "url", "column", "order", "is_active"]
+        return ["title", "order", "is_active", "page", "url", "sitemap_column"]
+
+    def get_inlines(self, request, obj):
+        return [] if obj and obj.parent_id else self.inlines
+
+    @admin.display(description="Подпунктов")
+    def subitems(self, obj):
+        return obj.children.count() or "—"
+
+
 # Register your models here.
 
 
@@ -68,3 +119,4 @@ admin.site.register(Slider, SliderAdmin)
 admin.site.register(Feedback, FeedbackAdmin)
 admin.site.register(Page, PageAdmin)
 admin.site.register(File, FileAdmin)
+admin.site.register(MenuItem, MenuItemAdmin)

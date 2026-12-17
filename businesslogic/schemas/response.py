@@ -1,3 +1,4 @@
+from businesslogic.schemas.menu import MenuItemOutSchema
 from typing import Optional
 
 from common.schemas import BaseJsonResponse
@@ -68,3 +69,10 @@ class SliderListResponse(BaseJsonResponse):
 
 class SettingListResponse(BaseJsonResponse):
     setting_list: Optional[list[SettingOutSchema]]
+
+
+#
+
+
+class MenuResponse(BaseJsonResponse):
+    menu_list: list[MenuItemOutSchema]

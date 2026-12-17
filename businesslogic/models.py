@@ -241,3 +241,56 @@ class Slider(models.Model):
         verbose_name = "слайд"
         verbose_name_plural = "слайды"
         ordering = ["order", "id"]
+
+
+class MenuItem(models.Model):
+    """Пункт главного меню. Уровней ровно два: пункт и его подпункты."""
+
+    COLUMN_CHOICES = [(i, f"Колонка {i}") for i in range(1, 5)]
+    SITEMAP_CHOICES = [(2, "Средняя колонка"), (3, "Правая колонка")]
+
+    title = models.CharField(verbose_name="Название", max_length=250)
+    parent = models.ForeignKey(
+        "self", verbose_name="Раздел меню", null=True, blank=True,
+        on_delete=models.CASCADE, related_name="children",
+        limit_choices_to={"parent__isnull": True},
+        help_text="Пусто для пункта верхнего уровня",
+    )
+    page = models.ForeignKey(
+        Page, verbose_name="Страница сайта", null=True, blank=True, on_delete=models.SET_NULL,
+    )
+    url = models.CharField(
+        verbose_name="Или ссылка", max_length=250, blank=True,
+        help_text="Например /champ или https://…, если это не страница сайта",
+    )
+    column = models.PositiveSmallIntegerField(verbose_name="Колонка", choices=COLUMN_CHOICES, default=1)
+    sitemap_column = models.PositiveSmallIntegerField(
+        verbose_name="Колонка на карте сайта", choices=SITEMAP_CHOICES, default=3,
+    )
+    order = models.PositiveIntegerField(verbose_name="Порядок", default=0)
+    is_active = models.BooleanField(verbose_name="Показывать", default=True)
+
+    @property
+    def link(self):
+        return self.page.url if self.page else self.url.strip()
+
+    def clean(self):
+        if self.page and self.url.strip():
+            raise ValidationError("Выберите что-то одно: страницу сайта или ссылку")
+        if self.url.strip() and not self.url.strip().startswith(("/", "https://", "http://")):
+            raise ValidationError({"url": "Ссылка должна начинаться с / или https://"})
+        if self.parent_id:
+            if self.parent_id == self.pk or self.parent.parent_id:
+                raise ValidationError({"parent": "В меню только два уровня"})
+            if self.pk and self.children.exists():
+                raise ValidationError({"parent": "У этого пункта есть подпункты, его нельзя вложить"})
+            if not self.page and not self.url.strip():
+                raise ValidationError("Подпункту нужна страница или ссылка")
+
+    def __str__(self):
+        return self.title
+
+    class Meta:
+        verbose_name = "пункт меню"
+        verbose_name_plural = "главное меню"
+        ordering = ["order", "id"]

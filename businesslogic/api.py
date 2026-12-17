@@ -15,7 +15,7 @@ from businesslogic.schemas.response import (
     NewsListResponse, NewsDetailResponse, \
     ProgramListResponse, ProgramDetailResponse, \
     PageGroupResponse, PageDetailResponse, SearchResponse, NewsPaginationResponse, \
-    NewsListLandingResponse, SliderListResponse, SettingListResponse
+    NewsListLandingResponse, SliderListResponse, SettingListResponse, MenuResponse
 )
 from businesslogic.views.news import get_news_list, get_news_detail, get_landing_news_list, get_news_pagination
 from businesslogic.views.program import get_program_list, get_program_detail, get_landing_program_list
@@ -24,6 +24,7 @@ from businesslogic.views.feedback import send_feedback_email
 from businesslogic.views.search import page_fulltext_search
 from businesslogic.views.slider import get_slider_list
 from businesslogic.views.setting import get_settings
+from businesslogic.views.menu import get_menu
 
 
 #
@@ -122,3 +123,8 @@ def slider_endpoint(request: HttpRequest):
 @router.post('/settings', response={200: SettingListResponse})
 def get_settings_endpoint(request: HttpRequest):
     return 200, {'code': 'OK', 'message': '', 'setting_list': get_settings()}
+
+
+@router.post('/menu', response={200: MenuResponse})
+def menu_endpoint(request: HttpRequest):
+    return 200, {'code': 'OK', 'message': '', 'menu_list': get_menu()}
